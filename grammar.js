@@ -338,7 +338,17 @@ module.exports = grammar({
     //PATTERN MATCHING
     _match_start: ($) => seq("match", $._expr_inner),
 
-    match_expr: ($) => seq($._match_start, "{", repeat1(field("branch", $.match_branch)), "}"),
+    match_expr: ($) =>
+      seq(
+        $._match_start,
+        "{",
+        repeat(field("branch", choice($.match_branch, $.incomplete_match_branch))),
+        "}",
+      ),
+
+    // Deliberately invalid Roc for editor recovery while typing: holds a
+    // pattern without `=>`, so complete arms still parse as `match_branch`.
+    incomplete_match_branch: ($) => seq(field("pattern", $._pattern), optional(",")),
 
     match_branch: ($) =>
       seq(
@@ -430,7 +440,10 @@ module.exports = grammar({
 
     paren_pattern: ($) => seq("(", $._pattern, ")"),
     spread_pattern: ($) =>
-      prec.left(seq("..", optional(choice(seq("as", $.identifier), $.identifier)))),
+      choice(
+        prec.right(1, seq("..", $.identifier)),
+        prec.left(seq("..", optional(seq("as", $.identifier)))),
+      ),
 
     tag_pattern: ($) =>
       prec.left(

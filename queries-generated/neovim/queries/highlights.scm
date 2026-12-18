@@ -31,6 +31,7 @@
 (argument_patterns (_ (_ (_ (_ (_ (identifier_pattern (identifier) @variable.parameter)))))))
 (spread_pattern                                       (identifier) @variable.parameter)
 (match_branch pattern: (_       (identifier_pattern (identifier) @variable.parameter)))
+(incomplete_match_branch pattern: (_ (identifier_pattern (identifier) @variable.parameter)))
 (tag_pattern
   (_)*
   (identifier_pattern (identifier) @variable.parameter))

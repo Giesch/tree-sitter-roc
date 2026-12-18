@@ -1675,6 +1675,22 @@
     }
   },
   {
+    "type": "incomplete_match_branch",
+    "named": true,
+    "fields": {
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_pattern",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "inferred_associated_annotation",
     "named": true,
     "fields": {
@@ -1869,8 +1885,12 @@
     "fields": {
       "branch": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
+          {
+            "type": "incomplete_match_branch",
+            "named": true
+          },
           {
             "type": "match_branch",
             "named": true

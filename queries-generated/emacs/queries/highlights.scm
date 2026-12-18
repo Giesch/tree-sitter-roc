@@ -39,6 +39,8 @@
 
 (match_branch pattern: (_       (identifier_pattern (identifier) @font-lock-variable-use-face)))
 
+(incomplete_match_branch pattern: (_ (identifier_pattern (identifier) @font-lock-variable-use-face)))
+
 (tag_pattern
   (_)*
   (identifier_pattern (identifier) @font-lock-variable-use-face))

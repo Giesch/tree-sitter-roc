@@ -281,3 +281,367 @@ result = match color {
         (fat_arrow)
         expr: (const
           (string))))))
+
+===
+incomplete_match_pattern_only
+===
+f = |x| {
+    y = match x {
+        Ok(a)
+    }
+    z = 1
+    z
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (anon_fun_expr
+      args: (argument_patterns
+        (identifier_pattern
+          (identifier)))
+      body: (body_expression
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (match_expr
+            (variable_expr
+              (identifier))
+            branch: (incomplete_match_branch
+              pattern: (tag_pattern
+                (tag
+                  (identifier))
+                args: (identifier_pattern
+                  (identifier))))))
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (const
+            (int)))
+        (variable_expr
+          (identifier))))))
+
+===
+incomplete_match_empty
+===
+f = |x| {
+    y = match x {
+    }
+    z = y
+    z
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (anon_fun_expr
+      args: (argument_patterns
+        (identifier_pattern
+          (identifier)))
+      body: (body_expression
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (match_expr
+            (variable_expr
+              (identifier))))
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (variable_expr
+            (identifier)))
+        (variable_expr
+          (identifier))))))
+
+===
+incomplete_match_mixed
+===
+f = |x| {
+    y = match x {
+        Ok(a) => a
+        Err(e)
+    }
+    z = y
+    z
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (anon_fun_expr
+      args: (argument_patterns
+        (identifier_pattern
+          (identifier)))
+      body: (body_expression
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (match_expr
+            (variable_expr
+              (identifier))
+            branch: (match_branch
+              pattern: (tag_pattern
+                (tag
+                  (identifier))
+                args: (identifier_pattern
+                  (identifier)))
+              (fat_arrow)
+              expr: (variable_expr
+                (identifier)))
+            branch: (incomplete_match_branch
+              pattern: (tag_pattern
+                (tag
+                  (identifier))
+                args: (identifier_pattern
+                  (identifier))))))
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (variable_expr
+            (identifier)))
+        (variable_expr
+          (identifier))))))
+
+===
+incomplete_match_various_patterns
+===
+f = |x| {
+    y = match x {
+        [first, .. as rest]
+        { name, age }
+        "lit"
+        _
+        other
+    }
+    z = y
+    z
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (anon_fun_expr
+      args: (argument_patterns
+        (identifier_pattern
+          (identifier)))
+      body: (body_expression
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (match_expr
+            (variable_expr
+              (identifier))
+            branch: (incomplete_match_branch
+              pattern: (list_pattern
+                (identifier_pattern
+                  (identifier))
+                (spread_pattern
+                  (identifier))))
+            branch: (incomplete_match_branch
+              pattern: (record_pattern
+                (record_field_pattern
+                  (field_name))
+                (record_field_pattern
+                  (field_name))))
+            branch: (incomplete_match_branch
+              pattern: (const_pattern
+                (string)))
+            branch: (incomplete_match_branch
+              pattern: (wildcard_pattern))
+            branch: (incomplete_match_branch
+              pattern: (identifier_pattern
+                (identifier)))))
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (variable_expr
+            (identifier)))
+        (variable_expr
+          (identifier))))))
+
+===
+incomplete_match_comma
+===
+f = |x| {
+    y = match x {
+        Ok(a),
+        Err(e) => e,
+    }
+    z = y
+    z
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (anon_fun_expr
+      args: (argument_patterns
+        (identifier_pattern
+          (identifier)))
+      body: (body_expression
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (match_expr
+            (variable_expr
+              (identifier))
+            branch: (incomplete_match_branch
+              pattern: (tag_pattern
+                (tag
+                  (identifier))
+                args: (identifier_pattern
+                  (identifier))))
+            branch: (match_branch
+              pattern: (tag_pattern
+                (tag
+                  (identifier))
+                args: (identifier_pattern
+                  (identifier)))
+              (fat_arrow)
+              expr: (variable_expr
+                (identifier)))))
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (variable_expr
+            (identifier)))
+        (variable_expr
+          (identifier))))))
+
+===
+match_spread_patterns
+===
+a = match x {
+    ..rest => rest
+    .. as rest => rest
+    .. => 0
+    [first, ..rest] => rest
+    [first, .. as rest] => rest
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (match_expr
+      (variable_expr
+        (identifier))
+      branch: (match_branch
+        pattern: (spread_pattern
+          (identifier))
+        (fat_arrow)
+        expr: (variable_expr
+          (identifier)))
+      branch: (match_branch
+        pattern: (as_pattern
+          pattern: (spread_pattern)
+          (identifier))
+        (fat_arrow)
+        expr: (variable_expr
+          (identifier)))
+      branch: (match_branch
+        pattern: (spread_pattern)
+        (fat_arrow)
+        expr: (const
+          (int)))
+      branch: (match_branch
+        pattern: (list_pattern
+          (identifier_pattern
+            (identifier))
+          (spread_pattern
+            (identifier)))
+        (fat_arrow)
+        expr: (variable_expr
+          (identifier)))
+      branch: (match_branch
+        pattern: (list_pattern
+          (identifier_pattern
+            (identifier))
+          (spread_pattern
+            (identifier)))
+        (fat_arrow)
+        expr: (variable_expr
+          (identifier))))))
+
+===
+incomplete_match_spread_patterns
+===
+f = |x| {
+    y = match x {
+        ..rest
+        .. as rest
+        ..
+        [first, ..rest]
+    }
+    z = y
+    z
+}
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (anon_fun_expr
+      args: (argument_patterns
+        (identifier_pattern
+          (identifier)))
+      body: (body_expression
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (match_expr
+            (variable_expr
+              (identifier))
+            branch: (incomplete_match_branch
+              pattern: (spread_pattern
+                (identifier)))
+            branch: (incomplete_match_branch
+              pattern: (as_pattern
+                pattern: (spread_pattern)
+                (identifier)))
+            branch: (incomplete_match_branch
+              pattern: (spread_pattern))
+            branch: (incomplete_match_branch
+              pattern: (list_pattern
+                (identifier_pattern
+                  (identifier))
+                (spread_pattern
+                  (identifier))))))
+        (value_declaration
+          pattern: (decl_left
+            (identifier_pattern
+              (identifier)))
+          body: (variable_expr
+            (identifier)))
+        (variable_expr
+          (identifier))))))

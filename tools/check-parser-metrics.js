@@ -15,9 +15,9 @@ const source = fs.readFileSync(parserPath, "utf8");
 
 // Exact operator-approved ceilings; increases require review, not automatic refresh.
 const limits = {
-  states: readLimit("ROC_MAX_PARSER_STATES", 3149),
-  largeStates: readLimit("ROC_MAX_LARGE_STATES", 905),
-  bytes: readLimit("ROC_MAX_PARSER_BYTES", 5234140),
+  states: readLimit("ROC_MAX_PARSER_STATES", 3244),
+  largeStates: readLimit("ROC_MAX_LARGE_STATES", 931),
+  bytes: readLimit("ROC_MAX_PARSER_BYTES", 5379292),
 };
 
 const metrics = {

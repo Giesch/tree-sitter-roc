@@ -1,6 +1,7 @@
 (expr_body) @local.scope
 (anon_fun_expr) @local.scope
 (match_branch) @local.scope
+(incomplete_match_branch) @local.scope
 (body_expression) @local.scope
 ; Lambda and branch nodes are scopes themselves. Direct expression bodies also
 ; need their old ranges, except lambdas and blocks already captured above.
