@@ -23,7 +23,7 @@ record = {field: 4}
 debugged = dbg 5
 standalone = { 6 }
 
-# Each declaration body needs the same scope range as its old expr_body.
+# Each declaration body is its own local scope.
 plain_int = 42
 plain_name = plain_int
 computed = plain_int + 1

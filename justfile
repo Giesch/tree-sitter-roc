@@ -1,24 +1,16 @@
-set dotenv-load
+# Download Builtin.roc, all_syntax_test.roc, and LICENSE from the Roc commit a
+# nightly was built from, and record them in test/fixtures/roc-compiler/source.json.
+# RELEASE is a nightly tag such as nightly-2026-11-10-f7d1f19, or "latest".
+fixture-builtin RELEASE="latest":
+    node tools/roc-fixtures.js {{RELEASE}}
 
-# Copy only committed compiler source and record its identity.
-fixture-builtin:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    : "${ROC_COMPILER_DIR:?ROC_COMPILER_DIR must be set to a Roc checkout}"
-    source_path=src/build/roc/Builtin.roc
-    git -C "$ROC_COMPILER_DIR" ls-files --error-unmatch "$source_path" >/dev/null
-    if [[ -n "$(git -C "$ROC_COMPILER_DIR" status --porcelain -- "$source_path")" ]]; then
-        echo "Builtin.roc has uncommitted changes in the compiler checkout" >&2
-        exit 1
-    fi
-    mkdir -p test/fixtures
-    cp "$ROC_COMPILER_DIR/$source_path" test/fixtures/Builtin.roc
-    branch=$(git -C "$ROC_COMPILER_DIR" symbolic-ref --quiet --short HEAD || printf 'DETACHED')
-    { printf 'revision %s\n' "$(git -C "$ROC_COMPILER_DIR" rev-parse HEAD)"; printf 'branch %s\n' "$branch"; printf 'blob %s\n' "$(git hash-object test/fixtures/Builtin.roc)"; } > test/fixtures/Builtin.roc.source
-
-# Check the Zed outline; Z01 intentionally fails on missing nested entries outside CI.
+# Check the Zed outline of each test/fixtures/outline fixture against its snapshot.
 outline-check:
     npm run outline:check
+
+# Re-record the Zed outline snapshots after reviewing a change.
+outline-update:
+    npm run outline:update
 
 test-gen:
     npm run ts:generate && npm run ts:test
@@ -31,9 +23,9 @@ test:
 test-update:
     ./node_modules/.bin/tree-sitter test --update
 
-# run the pinned generator and verify generated files are clean and well-formed
+# run the pinned generator and verify generated files are clean
 generate-check:
-    ./node_modules/.bin/tree-sitter generate && node tools/check-node-types.js --self-test && git diff --exit-code src/parser.c src/grammar.json src/node-types.json
+    npm run ts:generate-check
 
 # fail when generated parser complexity exceeds the reviewed budget
 parser-metrics-check:
@@ -45,9 +37,17 @@ queries-generate:
 
 # generate queries and verify output is clean
 queries-check:
-    node tools/template-queries.js --queries-dir queries && node tools/check-emacs-query-generator.js && node tools/check-neovim-try-highlight.js --self-test && git diff --exit-code queries-generated
+    npm run queries:check
 
-# run CI checks: generation, parser metrics, tests, and queries
+# Check locals, indents, textobjects, rainbows and tags captures against snapshots.
+queries-snapshot-check:
+    npm run queries:snapshot-check
+
+# Re-record the query capture snapshots after reviewing a change.
+queries-snapshot-update:
+    npm run queries:snapshot-update
+
+# run CI checks: generation, parser metrics, tests, queries, query snapshots, outline, and upstream fixture parsing
 ci:
     npm run ci
 
