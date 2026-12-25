@@ -519,3 +519,35 @@ negative = (-1)
       (prefixed_expression
         (operator_identifier)
         (int)))))
+
+===
+double ampersand is not a binary operator
+:error
+===
+main = a && b
+---
+
+===
+double bar is not a binary operator
+:error
+===
+main = (a || b)
+---
+
+===
+double bar after an expression starts a lambda
+===
+main = a || b
+---
+
+(file
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (variable_expr
+      (identifier)))
+  (expr_body
+    (anon_fun_expr
+      (variable_expr
+        (identifier)))))

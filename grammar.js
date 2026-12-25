@@ -972,8 +972,6 @@ module.exports = grammar({
       choice(
         "and",
         "or",
-        "&&",
-        "||",
         "+",
         "*",
         "-",
