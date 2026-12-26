@@ -39,7 +39,7 @@
     "keyword.control.return.roc-special.try": { "capture": "roc-ts-question-mark-face", "feature": "early-return" },
     "keyword.directive": "",
     "keyword.function": "",
-    "keyword.operator": "",
+    "keyword.operator": { "capture": "font-lock-keyword-face", "feature": "keywords" },
     "keyword.storage.modifier": "",
     "keyword.storage.type": "",
     "label": "",

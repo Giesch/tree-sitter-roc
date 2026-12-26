@@ -184,6 +184,8 @@
 ; N/A
 ; @keyword.storage.modifier
 
+(operator ["and" "or"] )
+
 ; N/A
 ; @keyword.function
 

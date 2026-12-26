@@ -198,6 +198,8 @@
 ; N/A
 ; @keyword.storage.modifier
 
+(operator ["and" "or"] @font-lock-keyword-face)
+
 ; N/A
 ; @keyword.function
 
